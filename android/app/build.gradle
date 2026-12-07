@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+// O'yin manzili (GitHub Pages)
+def siteHost = 'kholiyorov.github.io'
+def siteUrl = 'https://kholiyorov.github.io/ar-qala-himoyasi/'
+
+android {
+    namespace 'uz.arqala.himoyasi'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'uz.arqala.himoyasi'
+        minSdk 24
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName '1.0.' + (System.getenv('VERSION_CODE') ?: '1')
+        manifestPlaceholders = [siteHost: siteHost, siteUrl: siteUrl]
+        resValue 'string', 'site_url', siteUrl
+    }
+
+    signingConfigs {
+        release {
+            def ks = file('release.p12')
+            if (ks.exists()) {
+                storeFile ks
+                storeType 'pkcs12'
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'arqala'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig file('release.p12').exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
